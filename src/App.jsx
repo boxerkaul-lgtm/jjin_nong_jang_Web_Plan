@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   ShoppingBag, 
   Menu, 
@@ -19,7 +19,16 @@ import {
   Mail,
   User,
   Coffee,
-  Heart
+  Heart,
+  Settings,
+  Upload,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Image as ImageIcon,
+  Type,
+  Eye,
+  FileText
 } from 'lucide-react';
 
 // 초기 상품 데이터
@@ -28,54 +37,65 @@ const INITIAL_PRODUCTS = [
     id: 'p1',
     name: '제주 친환경 조생 감귤 10kg',
     price: 32000,
-    category: '조생귤',
+    category: '감귤 상품',
     description: '가장 정석적인 새콤달콤한 맛. 얇은 껍질 속에 꽉 찬 신선한 과즙을 느껴보세요.',
     brix: '12.8 Brix',
     acid: '0.75%',
     image: 'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&w=600&q=80',
     tag: 'BEST',
-    is_active: true
+    is_active: true,
+    detailHtml: `<h2>🍊 찐농장이 자랑하는 진짜 조생 감귤</h2>
+    <p>저희 찐농장의 조생 감귤은 왁스 코팅이나 강제 착색을 절대 하지 않습니다. 자연 그대로 키워내어 껍질이 다소 투박할 수 있지만, 한 입 베어 물면 쏟아지는 싱그러운 과즙의 격이 다릅니다.</p>
+    <h3>✨ 당일 수확, 산지 직송 원칙</h3>
+    <p>매일 오전 당도와 산도를 정밀 측정하여 가장 맛있는 나무의 감귤만 당일 아침 수확하여 직송해 드립니다.</p>`
   },
   {
     id: 'p2',
     name: '프리미엄 명품 한라봉 10kg',
     price: 58000,
-    category: '한라봉',
+    category: 'VOD',
     description: '제주도의 황금빛 왕관. 두툼한 껍질 속 풍부한 향기와 달콤한 식감이 예술입니다.',
     brix: '14.2 Brix',
     acid: '0.80%',
     image: 'https://images.unsplash.com/photo-1557800636-894a64c1696f?auto=format&fit=crop&w=600&q=80',
     tag: '선물추천',
-    is_active: true
+    is_active: true,
+    detailHtml: `<h2>👑 황금빛 왕관, 명품 한라봉의 풍미</h2>
+    <p>한라봉 특유의 볼록한 꼭지와 아삭한 과육은 제주의 겨울 햇살을 가득 머금었다는 증거입니다. 고급스러운 선물 패키지로 마음을 전해보세요.</p>
+    <p><mark style="background-color: #fef08a;">부모님 명절 선물이나 기업 VIP 선물로 가장 인기가 높습니다.</mark></p>`
   },
   {
     id: 'p3',
     name: '달콤한 과즙 뿜뿜 천혜향 10kg',
     price: 64000,
-    category: '천혜향',
+    category: '전자책',
     description: '하늘이 내린 향기. 은은한 향과 함께 입안 가득 꿀맛처럼 쏟아지는 과즙의 향연.',
     brix: '13.5 Brix',
     acid: '0.78%',
     image: 'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&w=600&q=80',
     tag: '임산부인기',
-    is_active: true
+    is_active: true,
+    detailHtml: `<h2>🌿 하늘이 내린 향기, 천혜향</h2>
+    <p>천혜향은 껍질이 매우 얇고 과즙이 풍부한 최고급 품종입니다. 임산부나 수험생처럼 무농약 비타민 C를 안전하게 공급받고 싶은 분들께 권장합니다.</p>`
   },
   {
     id: 'p4',
     name: '산지직송 싱싱 레드향 10kg',
     price: 69000,
-    category: '레드향',
+    category: '무료배포',
     description: '진한 붉은빛이 감도는 알갱이. 톡톡 터지는 식감과 압도적인 고당도를 자랑합니다.',
     brix: '14.8 Brix',
     acid: '0.70%',
     image: 'https://images.unsplash.com/photo-1557800636-894a64c1696f?auto=format&fit=crop&w=600&q=80',
     tag: '고당도',
-    is_active: true
+    is_active: true,
+    detailHtml: `<h2>🔴 톡톡 터지는 식감, 프리미엄 레드향</h2>
+    <p>붉고 매끄러운 껍질 속 알갱이 하나하나가 톡톡 터지는 남다른 당도의 결정체입니다.</p>`
   }
 ];
 
 // 초기 리뷰 데이터
-const REVIEWS = [
+const INITIAL_REVIEWS = [
   { id: 1, name: '김*희 (임산부)', text: '임신하고 새콤달콤한 귤이 너무 당겼는데 당산도 표기가 정확해서 믿고 샀어요! 하루 만에 한 박스 다 먹을 기세네요.', rating: 5, date: '2026-07-02' },
   { id: 2, name: '이*우 (선물 구매)', text: '부모님 댁에 보내드렸는데 귤이 너무 싱싱하고 포장도 세련된 카페 박스처럼 예뻐서 아주 만족하십니다.', rating: 5, date: '2026-07-01' },
   { id: 3, name: '박*민', text: '여태껏 오픈마켓에서 대충 시켜 먹던 귤이랑은 차원이 다릅니다. 이파리가 같이 배달 올 정도로 신선해요.', rating: 5, date: '2026-06-30' },
@@ -85,24 +105,68 @@ const REVIEWS = [
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState('home');
+  const [selectedProductId, setSelectedProductId] = useState(null); // /products/:id 용도
   const [cart, setCart] = useState([]);
   const [orders, setOrders] = useState([]);
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [products, setProducts] = useState([]);
+  const [userReviews, setUserReviews] = useState([]);
+  const [subscribers, setSubscribers] = useState([]);
+  
+  // UI States
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [showPaymentSuccessModal, setShowPaymentSuccessModal] = useState(false);
-  const [checkoutStep, setCheckoutStep] = useState(1); // 1: 토스페이먼츠 위젯 화면, 2: 가상승인 완료
+  const [showNewsletterModal, setShowNewsletterModal] = useState(false);
   const [activeFaq, setActiveFaq] = useState(null);
+  const [isAdminMode, setIsAdminMode] = useState(false);
+  const [adminTab, setAdminTab] = useState('products'); // 'products' | 'subscribers' | 'orders'
+
+  // Image Upload States
+  const [imageInputMethod, setImageInputMethod] = useState('upload'); // 'upload' | 'link'
+  const [uploadedImageBase64, setUploadedImageBase64] = useState('');
+  const [imageLinkUrl, setImageLinkUrl] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
+
+  // Editor States & Ref
+  const editorRef = useRef(null);
+  const editEditorRef = useRef(null);
+
+  // Edit Product Modal
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [editImageInputMethod, setEditImageInputMethod] = useState('upload');
+  const [editUploadedImageBase64, setEditUploadedImageBase64] = useState('');
+  const [editImageLinkUrl, setEditImageLinkUrl] = useState('');
 
   // 로컬 정보 저장/로딩
   useEffect(() => {
     const savedCart = localStorage.getItem('jjin_cart');
     const savedOrders = localStorage.getItem('jjin_orders');
     const savedProducts = localStorage.getItem('jjin_products');
+    const savedReviews = localStorage.getItem('jjin_reviews');
+    const savedSubscribers = localStorage.getItem('jjin_subscribers');
     
     if (savedCart) setCart(JSON.parse(savedCart));
     if (savedOrders) setOrders(JSON.parse(savedOrders));
-    if (savedProducts) setProducts(JSON.parse(savedProducts));
+    
+    if (savedProducts) {
+      setProducts(JSON.parse(savedProducts));
+    } else {
+      setProducts(INITIAL_PRODUCTS);
+      localStorage.setItem('jjin_products', JSON.stringify(INITIAL_PRODUCTS));
+    }
+
+    if (savedReviews) {
+      setUserReviews(JSON.parse(savedReviews));
+    } else {
+      setUserReviews(INITIAL_REVIEWS);
+      localStorage.setItem('jjin_reviews', JSON.stringify(INITIAL_REVIEWS));
+    }
+
+    if (savedSubscribers) {
+      setSubscribers(JSON.parse(savedSubscribers));
+    } else {
+      setSubscribers([]);
+    }
   }, []);
 
   const saveCart = (newCart) => {
@@ -113,6 +177,250 @@ export default function App() {
   const saveOrders = (newOrders) => {
     setOrders(newOrders);
     localStorage.setItem('jjin_orders', JSON.stringify(newOrders));
+  };
+
+  const saveProducts = (newProducts) => {
+    setProducts(newProducts);
+    localStorage.setItem('jjin_products', JSON.stringify(newProducts));
+  };
+
+  const saveReviews = (newReviews) => {
+    setUserReviews(newReviews);
+    localStorage.setItem('jjin_reviews', JSON.stringify(newReviews));
+  };
+
+  const saveSubscribers = (newSubscribers) => {
+    setSubscribers(newSubscribers);
+    localStorage.setItem('jjin_subscribers', JSON.stringify(newSubscribers));
+  };
+
+  // 이미지 압축 엔진 (HTML5 Canvas 600px 리사이징, JPEG 70% 압축)
+  const processImageFile = (file, callback) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert("최대 5MB 이하의 이미지만 업로드 가능합니다.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        const max_size = 600;
+
+        if (width > height) {
+          if (width > max_size) {
+            height *= max_size / width;
+            width = max_size;
+          }
+        } else {
+          if (height > max_size) {
+            width *= max_size / height;
+            height = max_size;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // JPEG 70% 압축
+        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+        callback(compressedBase64);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // 드롭존 Drag & Drop 처리
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e, target) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      processImageFile(files[0], (base64) => {
+        if (target === 'edit') {
+          setEditUploadedImageBase64(base64);
+        } else {
+          setUploadedImageBase64(base64);
+        }
+      });
+    }
+  };
+
+  const handleFileChange = (e, target) => {
+    const files = e.target.files;
+    if (files.length > 0) {
+      processImageFile(files[0], (base64) => {
+        if (target === 'edit') {
+          setEditUploadedImageBase64(base64);
+        } else {
+          setUploadedImageBase64(base64);
+        }
+      });
+    }
+  };
+
+  // 네이버 블로그 에디터 툴바 액션
+  const handleEditorCommand = (command, value = null, ref = editorRef) => {
+    document.execCommand(command, false, value);
+    if (ref.current) {
+      ref.current.focus();
+    }
+  };
+
+  // 에디터 이미지 직접 삽입
+  const handleEditorImageInsert = (e, ref = editorRef) => {
+    const files = e.target.files;
+    if (files.length > 0) {
+      processImageFile(files[0], (base64) => {
+        document.execCommand('insertImage', false, base64);
+        if (ref.current) {
+          ref.current.focus();
+        }
+      });
+    }
+  };
+
+  // 상품 추가 등록
+  const handleAddProduct = (e) => {
+    e.preventDefault();
+    const name = e.target.pName.value.trim();
+    const price = parseInt(e.target.pPrice.value) || 0;
+    const category = e.target.pCategory.value;
+    const tag = e.target.pTag.value;
+    const brix = e.target.pBrix.value.trim() || '12.5 Brix';
+    const acid = e.target.pAcid.value.trim() || '0.8%';
+    const description = e.target.pDesc.value.trim();
+    const detailHtml = editorRef.current ? editorRef.current.innerHTML : '';
+
+    const finalImage = imageInputMethod === 'upload' ? uploadedImageBase64 : imageLinkUrl;
+
+    if (!name || !price || !finalImage) {
+      alert("상품명, 가격, 상품 이미지는 필수 항목입니다.");
+      return;
+    }
+
+    const newProduct = {
+      id: `p-${Date.now()}`,
+      name,
+      price,
+      category,
+      tag,
+      brix,
+      acid,
+      description,
+      image: finalImage,
+      detailHtml,
+      is_active: true
+    };
+
+    saveProducts([newProduct, ...products]);
+    alert("새 상품이 등록되었습니다!");
+    
+    // 폼 초기화
+    e.target.reset();
+    setUploadedImageBase64('');
+    setImageLinkUrl('');
+    if (editorRef.current) editorRef.current.innerHTML = '<p>상세 설명을 작성해 주세요...</p>';
+  };
+
+  // 상품 정보 수정 저장
+  const handleSaveEditProduct = (e) => {
+    e.preventDefault();
+    const name = e.target.editName.value.trim();
+    const price = parseInt(e.target.editPrice.value) || 0;
+    const category = e.target.editCategory.value;
+    const tag = e.target.editTag.value;
+    const brix = e.target.editBrix.value.trim();
+    const acid = e.target.editAcid.value.trim();
+    const description = e.target.editDesc.value.trim();
+    const detailHtml = editEditorRef.current ? editEditorRef.current.innerHTML : '';
+
+    const finalImage = editImageInputMethod === 'upload' ? editUploadedImageBase64 : editImageLinkUrl;
+
+    if (!name || !price || !finalImage) {
+      alert("상품명, 가격, 이미지는 필수 입력 항목입니다.");
+      return;
+    }
+
+    const updated = products.map(p => {
+      if (p.id === editingProduct.id) {
+        return {
+          ...p,
+          name,
+          price,
+          category,
+          tag,
+          brix,
+          acid,
+          description,
+          image: finalImage,
+          detailHtml
+        };
+      }
+      return p;
+    });
+
+    saveProducts(updated);
+    alert("상품 정보가 수정되었습니다.");
+    setEditingProduct(null);
+  };
+
+  // 상품 삭제
+  const handleDeleteProduct = (productId) => {
+    if (window.confirm("정말로 이 상품을 삭제하시겠습니까?")) {
+      const updated = products.filter(p => p.id !== productId);
+      saveProducts(updated);
+    }
+  };
+
+  // 뉴스레터 구독 처리
+  const handleNewsletterSubmit = (e) => {
+    e.preventDefault();
+    const name = e.target.subName.value.trim();
+    const phone = e.target.subPhone.value.trim();
+    const email = e.target.subEmail.value.trim();
+
+    if (!name || !phone || !email) {
+      alert("모든 입력란을 작성해 주세요.");
+      return;
+    }
+
+    const newSubscriber = {
+      id: Date.now(),
+      name,
+      phone,
+      email,
+      date: new Date().toLocaleString('ko-KR')
+    };
+
+    saveSubscribers([newSubscriber, ...subscribers]);
+    setShowNewsletterModal(false);
+    e.target.reset();
+    alert("구독이 완료되었습니다! 찐농장의 알찬 소식을 전해드릴게요 🍊");
+  };
+
+  // 구독자 삭제
+  const handleDeleteSubscriber = (id) => {
+    if (window.confirm("이 구독자를 목록에서 삭제하시겠습니까?")) {
+      const updated = subscribers.filter(s => s.id !== id);
+      saveSubscribers(updated);
+    }
   };
 
   // 장바구니 추가
@@ -171,7 +479,7 @@ export default function App() {
     saveOrders(newOrders);
   };
 
-  // 배송 정보 CSV 다운로드 (기능 3)
+  // 배송 정보 CSV 다운로드
   const downloadShippingCSV = () => {
     let csvContent = "\ufeff"; // UTF-8 BOM
     csvContent += "주문번호,주문일자,고객명,배송지주소,상품명 및 수량,총결제금액,배송상태\n";
@@ -201,7 +509,7 @@ export default function App() {
             {/* Logo */}
             <div 
               className="flex items-center gap-2 cursor-pointer transition-transform active:scale-95" 
-              onClick={() => setCurrentPage('home')}
+              onClick={() => { setCurrentPage('home'); setIsAdminMode(false); }}
             >
               <span className="text-3xl text-jjin_nong_jang-tangerine">🍊</span>
               <span className="text-2xl font-bold tracking-tight text-jjin_nong_jang-textMain font-sans">
@@ -212,35 +520,55 @@ export default function App() {
             {/* Desktop Nav */}
             <nav className="hidden md:flex items-center gap-8 font-medium">
               <button 
-                onClick={() => setCurrentPage('about')}
-                className={`transition-colors hover:text-jjin_nong_jang-tangerine ${currentPage === 'about' ? 'text-jjin_nong_jang-tangerine font-bold' : 'text-jjin_nong_jang-textSub'}`}
+                onClick={() => { setCurrentPage('about'); setIsAdminMode(false); }}
+                className={`transition-colors hover:text-jjin_nong_jang-tangerine ${currentPage === 'about' && !isAdminMode ? 'text-jjin_nong_jang-tangerine font-bold' : 'text-jjin_nong_jang-textSub'}`}
               >
                 브랜드 소개
               </button>
               <button 
-                onClick={() => setCurrentPage('products')}
-                className={`transition-colors hover:text-jjin_nong_jang-tangerine ${currentPage === 'products' ? 'text-jjin_nong_jang-tangerine font-bold' : 'text-jjin_nong_jang-textSub'}`}
+                onClick={() => { setCurrentPage('products'); setIsAdminMode(false); }}
+                className={`transition-colors hover:text-jjin_nong_jang-tangerine ${currentPage === 'products' && !isAdminMode ? 'text-jjin_nong_jang-tangerine font-bold' : 'text-jjin_nong_jang-textSub'}`}
               >
                 감귤 주문하기
               </button>
               <button 
-                onClick={() => setCurrentPage('mypage')}
-                className={`transition-colors hover:text-jjin_nong_jang-tangerine ${currentPage === 'mypage' ? 'text-jjin_nong_jang-tangerine font-bold' : 'text-jjin_nong_jang-textSub'}`}
+                onClick={() => { setCurrentPage('reviews'); setIsAdminMode(false); }}
+                className={`transition-colors hover:text-jjin_nong_jang-tangerine ${currentPage === 'reviews' && !isAdminMode ? 'text-jjin_nong_jang-tangerine font-bold' : 'text-jjin_nong_jang-textSub'}`}
+              >
+                찐구매 후기
+              </button>
+              <button 
+                onClick={() => { setCurrentPage('mypage'); setIsAdminMode(false); }}
+                className={`transition-colors hover:text-jjin_nong_jang-tangerine ${currentPage === 'mypage' && !isAdminMode ? 'text-jjin_nong_jang-tangerine font-bold' : 'text-jjin_nong_jang-textSub'}`}
               >
                 마이페이지
               </button>
+              
+              {/* 관리자 토글 버튼 추가 */}
               <button 
-                onClick={() => setCurrentPage('admin')}
-                className={`px-3 py-1 rounded bg-jjin_nong_jang-surface text-xs font-semibold text-jjin_nong_jang-textSub hover:bg-jjin_nong_jang-tangerine hover:text-white transition-colors ${currentPage === 'admin' ? 'bg-jjin_nong_jang-tangerine text-white' : ''}`}
+                onClick={() => {
+                  const targetState = !isAdminMode;
+                  setIsAdminMode(targetState);
+                  if (targetState) {
+                    setCurrentPage('admin');
+                  } else {
+                    setCurrentPage('home');
+                  }
+                }}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm ${
+                  isAdminMode 
+                  ? 'bg-jjin_nong_jang-tangerine text-white ring-2 ring-jjin_nong_jang-tangerine/30' 
+                  : 'bg-jjin_nong_jang-surface text-jjin_nong_jang-textMain hover:bg-jjin_nong_jang-tangerine hover:text-white'
+                }`}
               >
-                관리자 페이지
+                🛠️ {isAdminMode ? '고객 모드 전환' : '관리자 모드'}
               </button>
             </nav>
 
             {/* Cart & Mobile Menu Trigger */}
             <div className="flex items-center gap-4">
               <button 
-                onClick={() => setCurrentPage('cart')}
+                onClick={() => { setCurrentPage('cart'); setIsAdminMode(false); }}
                 className="relative p-2 text-jjin_nong_jang-textMain hover:text-jjin_nong_jang-tangerine transition-colors active:scale-95"
                 aria-label="장바구니"
               >
@@ -267,28 +595,38 @@ export default function App() {
         {mobileMenuOpen && (
           <div className="md:hidden bg-jjin_nong_jang-background border-b border-jjin_nong_jang-surface px-4 pt-2 pb-4 flex flex-col gap-3 font-medium animate-fadeIn">
             <button 
-              onClick={() => { setCurrentPage('about'); setMobileMenuOpen(false); }}
+              onClick={() => { setCurrentPage('about'); setIsAdminMode(false); setMobileMenuOpen(false); }}
               className="text-left py-2 hover:text-jjin_nong_jang-tangerine"
             >
               브랜드 소개
             </button>
             <button 
-              onClick={() => { setCurrentPage('products'); setMobileMenuOpen(false); }}
+              onClick={() => { setCurrentPage('products'); setIsAdminMode(false); setMobileMenuOpen(false); }}
               className="text-left py-2 hover:text-jjin_nong_jang-tangerine"
             >
               감귤 주문하기
             </button>
             <button 
-              onClick={() => { setCurrentPage('mypage'); setMobileMenuOpen(false); }}
+              onClick={() => { setCurrentPage('reviews'); setIsAdminMode(false); setMobileMenuOpen(false); }}
+              className="text-left py-2 hover:text-jjin_nong_jang-tangerine"
+            >
+              찐구매 후기
+            </button>
+            <button 
+              onClick={() => { setCurrentPage('mypage'); setIsAdminMode(false); setMobileMenuOpen(false); }}
               className="text-left py-2 hover:text-jjin_nong_jang-tangerine"
             >
               마이페이지
             </button>
             <button 
-              onClick={() => { setCurrentPage('admin'); setMobileMenuOpen(false); }}
-              className="text-left py-2 text-xs text-jjin_nong_jang-textSub hover:text-jjin_nong_jang-tangerine"
+              onClick={() => { 
+                setIsAdminMode(!isAdminMode); 
+                setCurrentPage(!isAdminMode ? 'admin' : 'home'); 
+                setMobileMenuOpen(false); 
+              }}
+              className="text-left py-2 text-xs font-bold text-jjin_nong_jang-tangerine"
             >
-              관리자 대시보드
+              🛠️ {isAdminMode ? '고객 모드 전환' : '관리자 모드'}
             </button>
           </div>
         )}
@@ -321,10 +659,10 @@ export default function App() {
                       <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                     </button>
                     <button 
-                      onClick={() => setCurrentPage('about')}
+                      onClick={() => setShowNewsletterModal(true)}
                       className="px-8 py-4 bg-white border border-jjin_nong_jang-surface text-jjin_nong_jang-textMain font-bold rounded-lg shadow-sm hover:bg-jjin_nong_jang-surface/50 transition-colors"
                     >
-                      찐농장 스토리
+                      뉴스레터 구독하기
                     </button>
                   </div>
                 </div>
@@ -351,7 +689,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* THREE PROMISES (3대 약속 섹션) */}
+            {/* THREE PROMISES */}
             <section className="py-20 bg-white">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
@@ -401,7 +739,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* SUGAR/ACID SCALE GRAPH (당산도 측정 그래프 섹션 - 기능 1) */}
+            {/* SUGAR/ACID SCALE GRAPH */}
             <section className="py-20 bg-jjin_nong_jang-surface/40 border-y border-jjin_nong_jang-surface">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -464,129 +802,98 @@ export default function App() {
               </div>
             </section>
 
-            {/* WHY TANGERINE? (왜 하필 귤인가?) */}
-            <section className="py-20 bg-white">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-                <div className="order-2 lg:order-1 relative">
-                  <div className="absolute -top-4 -left-4 w-72 h-72 bg-jjin_nong_jang-leaf/10 rounded-full filter blur-3xl"></div>
-                  <img 
-                    src="https://images.unsplash.com/photo-1557800636-894a64c1696f?auto=format&fit=crop&w=600&q=80" 
-                    alt="포토제닉한 귤 카페" 
-                    className="relative rounded-2xl w-full h-[400px] object-cover shadow-md"
-                  />
-                </div>
-                <div className="order-1 lg:order-2 space-y-6">
-                  <span className="text-sm font-bold text-jjin_nong_jang-tangerine">왜 귤이어야 할까요?</span>
-                  <h2 className="text-3xl sm:text-4xl font-extrabold text-jjin_nong_jang-textMain leading-tight">
-                    바쁜 현대 사회에서<br />가장 완벽한 자연의 비타민 C
-                  </h2>
-                  <div className="space-y-4 text-jjin_nong_jang-textSub">
-                    <p>
-                      하루 한 갑의 종합비타민 영양제도 훌륭하지만, 자연에서 그대로 농축된 진짜 생과일의 영양소에는 미치지 못합니다.
-                    </p>
-                    <p className="font-semibold text-jjin_nong_jang-textMain">
-                      칼이나 특별한 도구 없이, 오직 맨손 하나로 껍질만 쏙 까서 바로 먹을 수 있는 최고의 편리성을 가졌습니다.
-                    </p>
-                    <p>
-                      특히 신선한 과일 수분이 급히 당기는 임산부와 수험생, 직장인들의 일상 한편에 귤은 가장 상큼하고 무해한 무설탕 에너지를 공급해 줍니다.
-                    </p>
-                  </div>
-                  <div className="pt-2">
-                    <button 
-                      onClick={() => setCurrentPage('about')}
-                      className="inline-flex items-center gap-1 text-jjin_nong_jang-tangerine font-bold hover:underline"
-                    >
-                      더 자세한 스토리 보러가기 <ChevronRight size={18} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* PRODUCT PREVIEW */}
+            {/* PRODUCT PREVIEW - 1:1 정사각 픽스 및 카테고리별 실시간 자동 진열 */}
             <section className="py-20 bg-jjin_nong_jang-background">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex flex-col sm:flex-row justify-between items-end mb-12">
-                  <div className="space-y-2">
-                    <h2 className="text-xs font-bold tracking-wider text-jjin_nong_jang-leaf uppercase">Fresh Order</h2>
-                    <p className="text-3xl font-extrabold text-jjin_nong_jang-textMain">제주 대표 감귤 10kg 에디션</p>
-                  </div>
-                  <button 
-                    onClick={() => setCurrentPage('products')}
-                    className="mt-4 sm:mt-0 inline-flex items-center gap-1 text-jjin_nong_jang-tangerine font-bold hover:underline"
-                  >
-                    전체 품종 보기 <ChevronRight size={18} />
-                  </button>
+                <div className="text-center max-w-xl mx-auto space-y-3 mb-12">
+                  <h2 className="text-xs font-bold tracking-wider text-jjin_nong_jang-leaf uppercase">Fresh Order</h2>
+                  <p className="text-3xl font-extrabold text-jjin_nong_jang-textMain">오늘 등록된 찐농장 라인업</p>
+                  <p className="text-xs text-jjin_nong_jang-textSub">관리자 대시보드에서 등록한 상품이 실시간 진열 연동됩니다.</p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                  {products.slice(0, 4).map(product => (
-                    <div 
-                      key={product.id} 
-                      className="bg-white border border-jjin_nong_jang-surface rounded-2xl overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col group"
-                    >
-                      {/* Image */}
-                      <div className="relative overflow-hidden aspect-video bg-gray-100">
-                        <img 
-                          src={product.image} 
-                          alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                        {product.tag && (
-                          <span className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold text-white bg-jjin_nong_jang-tangerine rounded-full">
-                            {product.tag}
-                          </span>
-                        )}
+                {/* 카테고리 분류별 진열 (기획서 Web_Plan 및 프롬프트 명세 통합) */}
+                {['감귤 상품', '전자책', 'VOD', '무료배포'].map((cat) => {
+                  const filtered = products.filter(p => p.category === cat && p.is_active);
+                  if (filtered.length === 0) return null;
+                  
+                  return (
+                    <div key={cat} className="mb-12">
+                      <div className="flex items-center gap-2 mb-6 border-b pb-2 border-jjin_nong_jang-surface">
+                        <span className="text-lg">🌿</span>
+                        <h3 className="text-xl font-bold text-jjin_nong_jang-textMain">{cat}</h3>
+                        <span className="text-xs font-mono bg-jjin_nong_jang-surface px-2 py-0.5 rounded text-jjin_nong_jang-textSub">
+                          {filtered.length}
+                        </span>
                       </div>
                       
-                      {/* Info */}
-                      <div className="p-6 flex-grow flex flex-col justify-between space-y-4">
-                        <div>
-                          <div className="flex justify-between items-center text-xs text-jjin_nong_jang-textSub mb-1">
-                            <span>{product.category}</span>
-                            <span className="font-mono text-jjin_nong_jang-leaf font-semibold">{product.brix}</span>
-                          </div>
-                          <h3 className="font-bold text-jjin_nong_jang-textMain group-hover:text-jjin_nong_jang-tangerine transition-colors">
-                            {product.name}
-                          </h3>
-                          <p className="text-xs text-jjin_nong_jang-textSub mt-2 line-clamp-2">
-                            {product.description}
-                          </p>
-                        </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {filtered.map(product => (
+                          <div 
+                            key={product.id} 
+                            className="bg-white border border-jjin_nong_jang-surface rounded-2xl overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col group"
+                          >
+                            {/* Image Ratio: aspect-square & object-cover 1:1 고정 */}
+                            <div className="relative overflow-hidden aspect-square bg-gray-100">
+                              <img 
+                                src={product.image} 
+                                alt={product.name}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                              {product.tag && (
+                                <span className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-bold text-white bg-jjin_nong_jang-tangerine rounded-full">
+                                  {product.tag}
+                                </span>
+                              )}
+                            </div>
+                            
+                            {/* Info */}
+                            <div className="p-6 flex-grow flex flex-col justify-between space-y-4">
+                              <div>
+                                <div className="flex justify-between items-center text-xs text-jjin_nong_jang-textSub mb-1 font-mono">
+                                  <span>{product.brix}</span>
+                                  <span>산도: {product.acid}</span>
+                                </div>
+                                <h4 className="font-bold text-jjin_nong_jang-textMain text-sm truncate group-hover:text-jjin_nong_jang-tangerine transition-colors">
+                                  {product.name}
+                                </h4>
+                                <p className="text-xs text-jjin_nong_jang-textSub mt-2 line-clamp-2">
+                                  {product.description}
+                                </p>
+                              </div>
 
-                        <div className="space-y-3">
-                          <div className="text-lg font-bold text-jjin_nong_jang-textMain font-mono">
-                            {product.price.toLocaleString()}원
+                              <div className="space-y-3">
+                                <div className="text-lg font-bold text-jjin_nong_jang-textMain font-mono">
+                                  {product.price.toLocaleString()}원
+                                </div>
+                                <div className="flex gap-2">
+                                  <button 
+                                    onClick={() => addToCart(product)}
+                                    className="flex-1 py-2 text-center text-xs font-bold border border-jjin_nong_jang-surface rounded bg-jjin_nong_jang-surface hover:bg-jjin_nong_jang-tangerine hover:text-white hover:border-jjin_nong_jang-tangerine transition-all"
+                                  >
+                                    장바구니
+                                  </button>
+                                  <button 
+                                    onClick={() => {
+                                      setSelectedProductId(product.id);
+                                      setCurrentPage('product-detail');
+                                    }}
+                                    className="flex-1 py-2 text-center text-xs font-bold text-white bg-jjin_nong_jang-tangerine rounded hover:bg-[#d95d17] transition-all flex items-center justify-center gap-1"
+                                  >
+                                    자세히 보기 <ChevronRight size={12} />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
                           </div>
-                          <div className="flex gap-2">
-                            <button 
-                              onClick={() => addToCart(product)}
-                              className="flex-1 py-2 text-center text-xs font-bold border border-jjin_nong_jang-surface rounded bg-jjin_nong_jang-surface hover:bg-jjin_nong_jang-tangerine hover:text-white hover:border-jjin_nong_jang-tangerine transition-all"
-                            >
-                              장바구니
-                            </button>
-                            <button 
-                              onClick={() => {
-                                // 단품 즉시 구매
-                                if (!cart.find(item => item.id === product.id)) {
-                                  saveCart([...cart, { ...product, quantity: 1 }]);
-                                }
-                                setCurrentPage('cart');
-                              }}
-                              className="flex-1 py-2 text-center text-xs font-bold text-white bg-jjin_nong_jang-tangerine rounded hover:bg-[#d95d17] transition-all"
-                            >
-                              즉시구매
-                            </button>
-                          </div>
-                        </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             </section>
 
-            {/* REVIEWS MARQUEE (무한 마퀴 후기 섹션) */}
+            {/* REVIEWS MARQUEE */}
             <section className="py-20 bg-white overflow-hidden">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
                 <div className="text-center space-y-2">
@@ -598,8 +905,7 @@ export default function App() {
               {/* Marquee Wrapper */}
               <div className="relative w-full flex items-center justify-center">
                 <div className="animate-marquee gap-6 py-4">
-                  {/* First repeat */}
-                  {REVIEWS.map(review => (
+                  {userReviews.map(review => (
                     <div 
                       key={`r1-${review.id}`}
                       className="w-80 flex-shrink-0 bg-jjin_nong_jang-background border border-jjin_nong_jang-surface p-6 rounded-2xl space-y-4 hover:-translate-y-1 transition-transform duration-300"
@@ -618,8 +924,7 @@ export default function App() {
                       <div className="text-[10px] text-jjin_nong_jang-textSub font-mono">{review.date}</div>
                     </div>
                   ))}
-                  {/* Second repeat for infinite look */}
-                  {REVIEWS.map(review => (
+                  {userReviews.map(review => (
                     <div 
                       key={`r2-${review.id}`}
                       className="w-80 flex-shrink-0 bg-jjin_nong_jang-background border border-jjin_nong_jang-surface p-6 rounded-2xl space-y-4 hover:-translate-y-1 transition-transform duration-300"
@@ -642,7 +947,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* FAQ (아코디언 형태) */}
+            {/* FAQ */}
             <section className="py-20 bg-jjin_nong_jang-background">
               <div className="max-w-3xl mx-auto px-4 sm:px-6">
                 <div className="text-center space-y-2 mb-12">
@@ -654,8 +959,7 @@ export default function App() {
                   {[
                     { q: '배송은 얼마나 걸리나요?', a: '신선한 품질 유지를 위해 주문 다음 날 새벽에 즉시 수확하여 배송합니다. 통상 발송 후 1~2일 내(제주 도서지역 제외 전국)로 댁에 안전하게 포장 배송됩니다.' },
                     { q: '정말 왁스코팅이나 착색제를 쓰지 않나요?', a: '네! 찐농장은 아이들과 임산부들이 안심하고 껍질째 까먹을 수 있도록 어떠한 화학 착색이나 강제 보존 왁스코팅 처리를 하지 않습니다. 귤 표면이 다소 거칠 수 있으나 이는 자연 그대로의 신선한 상태라는 증거입니다.' },
-                    { q: '당산도 그래프가 무엇인가요?', a: '매일 아침 수확한 감귤 샘플의 당도(Brix)와 산성 비율을 측정해 메인 페이지에 업데이트하는 정보입니다. 당도는 12 Brix 이상, 신맛을 나타내는 산도는 0.7~0.85% 선을 유지하여 완벽한 새콤달콤함을 보여줍니다.' },
-                    { q: '배송 중에 귤이 깨지거나 상하면 어떡하나요?', a: '생물 과일의 신선 포장에 극도로 조심하고 있으나, 택배사 사정에 따라 훼손될 수 있습니다. 훼손된 감귤의 사진을 찍어 고객센터로 연락 주시면 묻지도 따지지도 않고 바로 파손 수량만큼 환불 또는 전량 재발송 처리해 드립니다.' }
+                    { q: '당산도 그래프가 무엇인가요?', a: '매일 아침 수확한 감귤 샘플의 당도(Brix)와 산성 비율을 측정해 메인 페이지에 업데이트하는 정보입니다. 당도는 12 Brix 이상, 신맛을 나타내는 산도는 0.7~0.85% 선을 유지하여 완벽한 새콤달콤함을 보여줍니다.' }
                   ].map((faq, index) => (
                     <div 
                       key={index} 
@@ -685,14 +989,97 @@ export default function App() {
           </div>
         )}
 
+        {/* INDEPENDENT PRODUCT DETAIL VIEW (products/:id) */}
+        {currentPage === 'product-detail' && (() => {
+          const product = products.find(p => p.id === selectedProductId);
+          if (!product) return <div className="py-20 text-center text-jjin_nong_jang-textSub">존재하지 않는 상품입니다.</div>;
+          
+          return (
+            <section className="py-12 animate-fadeIn">
+              <div className="max-w-4xl mx-auto px-4 sm:px-6">
+                <button 
+                  onClick={() => setCurrentPage('home')}
+                  className="mb-6 flex items-center gap-1 text-xs font-bold text-jjin_nong_jang-textSub hover:text-jjin_nong_jang-tangerine transition-colors"
+                >
+                  ← 홈으로 가기
+                </button>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white p-6 sm:p-8 rounded-3xl border border-jjin_nong_jang-surface">
+                  {/* Left Column - Image */}
+                  <div className="aspect-square bg-gray-100 rounded-2xl overflow-hidden border border-jjin_nong_jang-surface">
+                    <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+                  </div>
+
+                  {/* Right Column - Purchase panel */}
+                  <div className="flex flex-col justify-between py-2 space-y-6">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between text-xs text-jjin_nong_jang-leaf font-bold">
+                        <span>{product.category}</span>
+                        <span className="font-mono bg-jjin_nong_jang-leaf/15 text-jjin_nong_jang-leaf px-2 py-0.5 rounded">
+                          당도: {product.brix} | 산도: {product.acid}
+                        </span>
+                      </div>
+                      <h1 className="text-2xl sm:text-3xl font-extrabold text-jjin_nong_jang-textMain leading-snug">
+                        {product.name}
+                      </h1>
+                      <p className="text-sm text-jjin_nong_jang-textSub leading-relaxed">
+                        {product.description}
+                      </p>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div className="text-3xl font-extrabold text-jjin_nong_jang-tangerine font-mono border-t pt-4">
+                        {product.price.toLocaleString()}원
+                      </div>
+                      <div className="flex gap-3">
+                        <button 
+                          onClick={() => addToCart(product)}
+                          className="flex-1 py-4 bg-jjin_nong_jang-surface text-jjin_nong_jang-textMain font-bold rounded-xl border border-jjin_nong_jang-surface hover:bg-jjin_nong_jang-tangerine hover:text-white hover:border-jjin_nong_jang-tangerine transition-colors flex items-center justify-center gap-1.5"
+                        >
+                          <ShoppingBag size={18} /> 장바구니 담기
+                        </button>
+                        <button 
+                          onClick={() => {
+                            if (!cart.find(item => item.id === product.id)) {
+                              saveCart([...cart, { ...product, quantity: 1 }]);
+                            }
+                            setCurrentPage('cart');
+                          }}
+                          className="flex-1 py-4 bg-jjin_nong_jang-tangerine text-white font-bold rounded-xl hover:bg-[#d95d17] transition-colors"
+                        >
+                          즉시 구매하기
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Rich text detail rendered */}
+                <div className="bg-white border border-jjin_nong_jang-surface p-6 sm:p-10 rounded-3xl mt-8 space-y-6">
+                  <div className="flex items-center gap-2 border-b pb-4 border-jjin_nong_jang-surface">
+                    <FileText className="text-jjin_nong_jang-tangerine" />
+                    <h3 className="font-bold text-lg text-jjin_nong_jang-textMain">상세정보 포스팅</h3>
+                  </div>
+                  
+                  {/* Rich text container */}
+                  <div 
+                    className="prose max-w-none text-sm text-jjin_nong_jang-textSub leading-loose space-y-6 detail-render-area"
+                    dangerouslySetInnerHTML={{ __html: product.detailHtml || '<p>작성된 상세내용이 없습니다.</p>' }}
+                  />
+                </div>
+              </div>
+            </section>
+          );
+        })()}
+
         {/* PRODUCTS LIST PAGE */}
         {currentPage === 'products' && (
           <section className="py-12 animate-fadeIn">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="text-center space-y-4 mb-12">
-                <h1 className="text-4xl font-extrabold tracking-tight text-jjin_nong_jang-textMain">찐농장 감귤 품종 에디션</h1>
+                <h1 className="text-4xl font-extrabold tracking-tight text-jjin_nong_jang-textMain">찐농장 전체 라인업</h1>
                 <p className="text-jjin_nong_jang-textSub max-w-xl mx-auto">
-                  제주 맑은 바람과 햇살 속에 농부가 정성스레 키워낸 싱싱한 겨울 감귤 라인업을 소개합니다. (전 상품 무료배송)
+                  VOD, 무료배포, 전자책, 그리고 감귤 상품까지 실시간 진열 중인 전 상품을 소개합니다. (무료배송)
                 </p>
               </div>
 
@@ -703,7 +1090,8 @@ export default function App() {
                     key={product.id}
                     className="bg-white border border-jjin_nong_jang-surface rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col"
                   >
-                    <div className="relative aspect-video bg-gray-100 overflow-hidden">
+                    {/* aspect-square 1:1 핏팅 */}
+                    <div className="relative aspect-square bg-gray-100 overflow-hidden">
                       <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
                       {product.tag && (
                         <span className="absolute top-3 left-3 bg-jjin_nong_jang-tangerine text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -719,8 +1107,8 @@ export default function App() {
                         <div className="text-xs text-jjin_nong_jang-leaf font-bold uppercase tracking-wider mb-1">
                           {product.category} (산도: {product.acid})
                         </div>
-                        <h3 className="font-bold text-jjin_nong_jang-textMain text-lg">{product.name}</h3>
-                        <p className="text-xs text-jjin_nong_jang-textSub mt-2 leading-relaxed">
+                        <h3 className="font-bold text-jjin_nong_jang-textMain text-base truncate">{product.name}</h3>
+                        <p className="text-xs text-jjin_nong_jang-textSub mt-2 leading-relaxed line-clamp-2">
                           {product.description}
                         </p>
                       </div>
@@ -733,24 +1121,175 @@ export default function App() {
                             onClick={() => addToCart(product)}
                             className="flex-1 py-2 text-center text-xs font-bold border border-jjin_nong_jang-surface bg-jjin_nong_jang-surface rounded hover:bg-jjin_nong_jang-tangerine hover:text-white hover:border-jjin_nong_jang-tangerine transition-all"
                           >
-                            장바구니 담기
+                            장바구니
                           </button>
                           <button 
                             onClick={() => {
-                              if (!cart.find(item => item.id === product.id)) {
-                                saveCart([...cart, { ...product, quantity: 1 }]);
-                              }
-                              setCurrentPage('cart');
+                              setSelectedProductId(product.id);
+                              setCurrentPage('product-detail');
                             }}
                             className="flex-1 py-2 text-center text-xs font-bold text-white bg-jjin_nong_jang-tangerine rounded hover:bg-[#d95d17] transition-all"
                           >
-                            즉시구매
+                            상세보기
                           </button>
                         </div>
                       </div>
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* REVIEWS PAGE */}
+        {currentPage === 'reviews' && (
+          <section className="py-12 animate-fadeIn">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6">
+              <div className="text-center space-y-4 mb-12">
+                <h1 className="text-4xl font-extrabold tracking-tight text-jjin_nong_jang-textMain">찐구매 고객 후기 게시판</h1>
+                <p className="text-jjin_nong_jang-textSub">
+                  실제로 찐농장의 귤을 맛보신 고객님들이 들려주는 생생한 목소리입니다.
+                </p>
+              </div>
+
+              {/* Stats Summary */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 text-center bg-white p-6 rounded-2xl border border-jjin_nong_jang-surface">
+                <div className="space-y-1">
+                  <div className="text-xs text-jjin_nong_jang-textSub">총 고객 후기</div>
+                  <div className="text-3xl font-extrabold text-jjin_nong_jang-tangerine font-mono">{userReviews.length}건</div>
+                </div>
+                <div className="space-y-1 border-y md:border-y-0 md:border-x border-jjin_nong_jang-surface py-4 md:py-0">
+                  <div className="text-xs text-jjin_nong_jang-textSub">평균 만족도</div>
+                  <div className="text-3xl font-extrabold text-jjin_nong_jang-textMain flex items-center justify-center gap-1 font-mono">
+                    <Star size={24} fill="#f26e22" className="text-jjin_nong_jang-tangerine" />
+                    {userReviews.length > 0 
+                      ? (userReviews.reduce((sum, r) => sum + r.rating, 0) / userReviews.length).toFixed(1) 
+                      : '0.0'} / 5.0
+                  </div>
+                </div>
+                <div className="space-y-1 flex flex-col justify-center">
+                  <div className="text-xs text-jjin_nong_jang-textSub">재구매 희망율</div>
+                  <div className="text-3xl font-extrabold text-jjin_nong_jang-leaf font-mono">99% 🍊</div>
+                </div>
+              </div>
+
+              {/* Add Review Form & Review List Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Form */}
+                <div className="bg-white border border-jjin_nong_jang-surface p-6 rounded-2xl h-fit space-y-4">
+                  <h3 className="font-bold text-lg text-jjin_nong_jang-textMain">✏️ 솔직 후기 작성</h3>
+                  
+                  <form onSubmit={(e) => {
+                    e.preventDefault();
+                    const name = e.target.name.value.trim();
+                    const rating = parseInt(e.target.rating.value);
+                    const text = e.target.text.value.trim();
+                    const isPreg = e.target.isPreg.checked;
+
+                    if (!name || !text) {
+                      alert('이름과 후기 내용을 모두 입력해 주세요.');
+                      return;
+                    }
+
+                    const displayName = name.length > 1 ? `${name[0]}*${name.slice(-1)}${isPreg ? ' (임산부)' : ''}` : `${name}*${isPreg ? ' (임산부)' : ''}`;
+                    const newReview = {
+                      id: Date.now(),
+                      name: displayName,
+                      rating,
+                      text,
+                      date: new Date().toISOString().slice(0, 10)
+                    };
+
+                    saveReviews([newReview, ...userReviews]);
+                    e.target.reset();
+                    alert('후기가 등록되었습니다! 메인 화면의 후기 마퀴 슬라이드에서도 확인하실 수 있습니다.');
+                  }} className="space-y-4 text-xs sm:text-sm">
+                    <div className="space-y-1">
+                      <label className="block font-bold text-jjin_nong_jang-textMain">작성자 이름</label>
+                      <input 
+                        type="text" 
+                        name="name" 
+                        placeholder="예: 김희선" 
+                        className="w-full p-2.5 border rounded border-jjin_nong_jang-surface focus:outline-none focus:ring-1 focus:ring-jjin_nong_jang-tangerine bg-jjin_nong_jang-background/40" 
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <input type="checkbox" name="isPreg" id="isPreg" className="accent-jjin_nong_jang-tangerine" />
+                      <label htmlFor="isPreg" className="font-bold text-jjin_nong_jang-textSub text-xs cursor-pointer flex items-center gap-1">
+                        🤰 비타민이 당기는 임산부 고객입니다
+                      </label>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block font-bold text-jjin_nong_jang-textMain">평점</label>
+                      <select name="rating" className="w-full p-2.5 border rounded border-jjin_nong_jang-surface focus:outline-none focus:ring-1 focus:ring-jjin_nong_jang-tangerine bg-white font-mono font-bold">
+                        <option value="5">⭐⭐⭐⭐⭐ (5점 만점)</option>
+                        <option value="4">⭐⭐⭐⭐ (4점)</option>
+                        <option value="3">⭐⭐⭐ (3점)</option>
+                        <option value="2">⭐⭐ (2점)</option>
+                        <option value="1">⭐ (1점)</option>
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block font-bold text-jjin_nong_jang-textMain">후기 내용</label>
+                      <textarea 
+                        name="text" 
+                        rows="4" 
+                        placeholder="귤의 신선도, 맛(당산도 비율), 포장 상태 등에 대한 솔직한 후기를 남겨주세요." 
+                        className="w-full p-2.5 border rounded border-jjin_nong_jang-surface focus:outline-none focus:ring-1 focus:ring-jjin_nong_jang-tangerine bg-jjin_nong_jang-background/40 resize-none"
+                      ></textarea>
+                    </div>
+
+                    <button 
+                      type="submit" 
+                      className="w-full py-3 bg-jjin_nong_jang-tangerine text-white font-bold rounded-lg hover:bg-[#d95d17] transition-all"
+                    >
+                      후기 등록하기
+                    </button>
+                  </form>
+                </div>
+
+                {/* Reviews List */}
+                <div className="lg:col-span-2 space-y-4">
+                  <h3 className="font-bold text-lg text-jjin_nong_jang-textMain">💬 찐구매 후기 목록</h3>
+                  {userReviews.length === 0 ? (
+                    <p className="text-center py-12 bg-white rounded-2xl border border-dashed text-jjin_nong_jang-textSub">
+                      등록된 후기가 없습니다. 첫 번째 찐후기를 작성해 보세요!
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {userReviews.map(review => (
+                        <div 
+                          key={review.id}
+                          className="bg-white border border-jjin_nong_jang-surface p-6 rounded-2xl space-y-3 shadow-sm hover:shadow transition-shadow"
+                        >
+                          <div className="flex justify-between items-center text-xs">
+                            <span className="font-bold text-sm text-jjin_nong_jang-textMain flex items-center gap-1.5">
+                              {review.name.includes('임산부') ? '🤰' : '🍊'} {review.name}
+                            </span>
+                            <span className="text-jjin_nong_jang-textSub font-mono">{review.date}</span>
+                          </div>
+                          
+                          <div className="flex gap-0.5 text-jjin_nong_jang-tangerine">
+                            {[...Array(review.rating)].map((_, i) => (
+                              <Star key={i} size={14} fill="currentColor" />
+                            ))}
+                            {[...Array(5 - review.rating)].map((_, i) => (
+                              <Star key={i} size={14} className="text-gray-200" />
+                            ))}
+                          </div>
+                          
+                          <p className="text-xs sm:text-sm text-jjin_nong_jang-textSub leading-relaxed">
+                            "{review.text}"
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </section>
@@ -788,15 +1327,6 @@ export default function App() {
                     </p>
                   </div>
                 </div>
-              </div>
-
-              {/* Farm Image */}
-              <div className="relative rounded-3xl overflow-hidden aspect-video shadow-md">
-                <img 
-                  src="https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&w=800&q=80" 
-                  alt="찐농장 귤 수확" 
-                  className="w-full h-full object-cover"
-                />
               </div>
             </div>
           </section>
@@ -970,69 +1500,430 @@ export default function App() {
           </section>
         )}
 
-        {/* ADMIN MANAGEMENT PAGE */}
+        {/* ADMIN MANAGEMENT PAGE (고도화 대시보드) */}
         {currentPage === 'admin' && (
           <section className="py-12 animate-fadeIn">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="bg-white border border-jjin_nong_jang-surface p-6 sm:p-8 rounded-3xl space-y-8">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b pb-6 gap-4">
+                
+                {/* 대시보드 타이틀 및 헤더 */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between border-b pb-6 gap-4">
                   <div>
-                    <h1 className="text-3xl font-extrabold text-jjin_nong_jang-textMain">찐농장 관리자 대시보드</h1>
-                    <p className="text-xs text-jjin_nong_jang-textSub mt-1">상품 정보 업데이트 및 배송 관리 관제탑</p>
+                    <h1 className="text-3xl font-extrabold text-jjin_nong_jang-textMain flex items-center gap-2">
+                      🛠️ 찐농장 백엔드 관제탑
+                    </h1>
+                    <p className="text-xs text-jjin_nong_jang-textSub mt-1">
+                      상품 등록(압축 엔진 탑재), 블로그 상세 에디터, 뉴스레터 구독자 테이블 통합 관리
+                    </p>
                   </div>
-                  {orders.length > 0 && (
-                    <button 
-                      onClick={downloadShippingCSV}
-                      className="px-4 py-2 text-xs bg-jjin_nong_jang-leaf text-white font-bold rounded hover:bg-green-700 transition-colors flex items-center justify-center gap-1.5"
-                    >
-                      <Download size={14} /> 배송정보 CSV 다운로드 (기능 3)
-                    </button>
-                  )}
+                  {/* CSV 다운로드 (주문 탭 전용 노출 또는 공통) */}
+                  <div className="flex gap-2 text-xs">
+                    {adminTab === 'orders' && orders.length > 0 && (
+                      <button 
+                        onClick={downloadShippingCSV}
+                        className="px-4 py-2.5 bg-jjin_nong_jang-leaf text-white font-bold rounded-lg hover:bg-green-700 transition-colors flex items-center gap-1.5"
+                      >
+                        <Download size={14} /> 배송정보 CSV 다운로드
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {/* Layout Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  {/* Order tracking */}
-                  <div className="lg:col-span-2 space-y-6">
-                    <h3 className="font-bold text-lg text-jjin_nong_jang-textMain flex items-center gap-2">
+                {/* 대시보드 탭 메뉴 */}
+                <div className="flex gap-2 border-b pb-3 border-gray-150 text-xs sm:text-sm">
+                  <button 
+                    onClick={() => setAdminTab('products')}
+                    className={`px-4 py-2 rounded-lg font-bold transition-all ${
+                      adminTab === 'products' 
+                      ? 'bg-jjin_nong_jang-tangerine text-white' 
+                      : 'bg-jjin_nong_jang-background text-jjin_nong_jang-textSub hover:bg-jjin_nong_jang-surface'
+                    }`}
+                  >
+                    📦 상품 정보 관리
+                  </button>
+                  <button 
+                    onClick={() => setAdminTab('subscribers')}
+                    className={`px-4 py-2 rounded-lg font-bold transition-all ${
+                      adminTab === 'subscribers' 
+                      ? 'bg-jjin_nong_jang-tangerine text-white' 
+                      : 'bg-jjin_nong_jang-background text-jjin_nong_jang-textSub hover:bg-jjin_nong_jang-surface'
+                    }`}
+                  >
+                    💌 뉴스레터 구독자 ({subscribers.length})
+                  </button>
+                  <button 
+                    onClick={() => setAdminTab('orders')}
+                    className={`px-4 py-2 rounded-lg font-bold transition-all ${
+                      adminTab === 'orders' 
+                      ? 'bg-jjin_nong_jang-tangerine text-white' 
+                      : 'bg-jjin_nong_jang-background text-jjin_nong_jang-textSub hover:bg-jjin_nong_jang-surface'
+                    }`}
+                  >
+                    🚚 들어온 주문 관리 ({orders.length})
+                  </button>
+                </div>
+
+                {/* TAB CONTENT: PRODUCTS */}
+                {adminTab === 'products' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Left/Middle Column - 상품 등록 폼 */}
+                    <div className="lg:col-span-2 bg-jjin_nong_jang-background/40 p-6 rounded-2xl border border-jjin_nong_jang-surface space-y-6">
+                      <h3 className="font-bold text-lg text-jjin_nong_jang-textMain">🆕 새 상품 신규 등록</h3>
+                      
+                      <form onSubmit={handleAddProduct} className="space-y-5 text-xs sm:text-sm">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-1">
+                            <label className="block font-bold">상품명 *</label>
+                            <input required type="text" name="pName" placeholder="예: 무농약 한라봉 10kg" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded focus:outline-none focus:ring-1 focus:ring-jjin_nong_jang-tangerine" />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="block font-bold">판매가격 (원) *</label>
+                            <input required type="number" name="pPrice" placeholder="예: 45000" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded focus:outline-none focus:ring-1 focus:ring-jjin_nong_jang-tangerine" />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div className="space-y-1">
+                            <label className="block font-bold">카테고리</label>
+                            <select name="pCategory" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded focus:outline-none focus:ring-1 focus:ring-jjin_nong_jang-tangerine">
+                              <option value="감귤 상품">감귤 상품</option>
+                              <option value="전자책">전자책</option>
+                              <option value="VOD">VOD</option>
+                              <option value="무료배포">무료배포</option>
+                            </select>
+                          </div>
+                          <div className="space-y-1">
+                            <label className="block font-bold">당도 (예: 13 Brix)</label>
+                            <input type="text" name="pBrix" placeholder="12.8 Brix" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded" />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="block font-bold">산도 (예: 0.7%)</label>
+                            <input type="text" name="pAcid" placeholder="0.75%" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded" />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-1">
+                            <label className="block font-bold">진열 태그</label>
+                            <select name="pTag" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded">
+                              <option value="">태그 없음</option>
+                              <option value="BEST">BEST</option>
+                              <option value="선물추천">선물추천</option>
+                              <option value="임산부인기">임산부인기</option>
+                              <option value="고당도">고당도</option>
+                            </select>
+                          </div>
+                          <div className="space-y-1">
+                            <label className="block font-bold">한줄 설명</label>
+                            <input type="text" name="pDesc" placeholder="메인 카드 진열 시 노출될 보조설명 한줄" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded" />
+                          </div>
+                        </div>
+
+                        {/* 듀얼 탭 이미지 드롭존 / 링크 입력 */}
+                        <div className="space-y-2">
+                          <label className="block font-bold">대표 이미지 등록 *</label>
+                          <div className="flex gap-2 border-b pb-2">
+                            <button 
+                              type="button"
+                              onClick={() => setImageInputMethod('upload')}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold ${imageInputMethod === 'upload' ? 'bg-jjin_nong_jang-tangerine text-white' : 'bg-white text-jjin_nong_jang-textSub border'}`}
+                            >
+                              📁 로컬 파일 업로드 (드롭존 & 압축엔진)
+                            </button>
+                            <button 
+                              type="button"
+                              onClick={() => setImageInputMethod('link')}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold ${imageInputMethod === 'link' ? 'bg-jjin_nong_jang-tangerine text-white' : 'bg-white text-jjin_nong_jang-textSub border'}`}
+                            >
+                              🔗 외부 웹 링크 직접 입력
+                            </button>
+                          </div>
+
+                          {imageInputMethod === 'upload' ? (
+                            <div 
+                              onDragOver={handleDragOver}
+                              onDragLeave={handleDragLeave}
+                              onDrop={(e) => handleDrop(e, 'add')}
+                              className={`relative border-2 border-dashed rounded-xl p-6 text-center transition-all ${
+                                isDragging 
+                                ? 'border-jjin_nong_jang-tangerine bg-jjin_nong_jang-tangerine/5' 
+                                : 'border-jjin_nong_jang-surface bg-white'
+                              }`}
+                            >
+                              <input 
+                                type="file" 
+                                id="addFile" 
+                                accept="image/*"
+                                onChange={(e) => handleFileChange(e, 'add')}
+                                className="hidden" 
+                              />
+                              
+                              {uploadedImageBase64 ? (
+                                <div className="space-y-4">
+                                  <img 
+                                    src={uploadedImageBase64} 
+                                    alt="미리보기" 
+                                    className="max-h-40 mx-auto rounded-lg object-cover aspect-video border" 
+                                  />
+                                  <div className="flex justify-center gap-2">
+                                    <span className="text-xs text-jjin_nong_jang-leaf font-bold">✓ 초경량 압축 완료 (Base64)</span>
+                                    <button 
+                                      type="button" 
+                                      onClick={() => setUploadedImageBase64('')}
+                                      className="text-red-500 hover:text-red-700 flex items-center gap-0.5 text-xs font-bold"
+                                    >
+                                      <Trash2 size={12} /> 삭제
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <label htmlFor="addFile" className="cursor-pointer space-y-2 block">
+                                  <Upload className="mx-auto text-jjin_nong_jang-textSub" size={32} />
+                                  <div className="font-bold text-xs">이미지 파일을 드래그하여 놓거나 클릭하여 선택</div>
+                                  <div className="text-[10px] text-jjin_nong_jang-textSub">최대 5MB (Canvas 엔진이 600px 리사이즈 및 JPEG 70% 압축)</div>
+                                </label>
+                              )}
+                            </div>
+                          ) : (
+                            <input 
+                              type="text" 
+                              value={imageLinkUrl}
+                              onChange={(e) => setImageLinkUrl(e.target.value)}
+                              placeholder="https://images.unsplash.com/... 이미지 웹 주소를 복사해 넣어주세요." 
+                              className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded focus:outline-none" 
+                            />
+                          )}
+                        </div>
+
+                        {/* 네이버 블로그 에디터 툴바 UI */}
+                        <div className="space-y-2">
+                          <label className="block font-bold">네이버 블로그 스타일 상세페이지 에디터</label>
+                          
+                          {/* 툴바 상단 탑재 */}
+                          <div className="border border-jjin_nong_jang-surface bg-jjin_nong_jang-surface/60 rounded-t-lg p-2 flex flex-wrap gap-2 items-center text-xs">
+                            {/* Font size dropdown */}
+                            <select 
+                              onChange={(e) => handleEditorCommand('formatBlock', e.target.value)}
+                              className="bg-white border rounded p-1 font-bold focus:outline-none"
+                              defaultValue="p"
+                            >
+                              <option value="h2">제목 1</option>
+                              <option value="h3">제목 2</option>
+                              <option value="p">본문</option>
+                            </select>
+
+                            <div className="h-4 w-px bg-jjin_nong_jang-textSub/30 mx-1"></div>
+
+                            {/* Align Buttons */}
+                            <button type="button" onClick={() => handleEditorCommand('justifyLeft')} className="p-1 hover:bg-white rounded" title="좌측정렬"><AlignLeft size={16} /></button>
+                            <button type="button" onClick={() => handleEditorCommand('justifyCenter')} className="p-1 hover:bg-white rounded" title="중앙정렬"><AlignCenter size={16} /></button>
+                            <button type="button" onClick={() => handleEditorCommand('justifyRight')} className="p-1 hover:bg-white rounded" title="우측정렬"><AlignRight size={16} /></button>
+
+                            <div className="h-4 w-px bg-jjin_nong_jang-textSub/30 mx-1"></div>
+
+                            {/* Highlighter Buttons */}
+                            <button 
+                              type="button" 
+                              onClick={() => handleEditorCommand('backColor', '#fef08a')} 
+                              className="px-2 py-1 bg-[#fef08a] border border-gray-300 rounded font-bold text-[10px] text-black"
+                              title="노랑 형광펜"
+                            >
+                              형광펜 (노랑)
+                            </button>
+                            <button 
+                              type="button" 
+                              onClick={() => handleEditorCommand('backColor', '#bbf7d0')} 
+                              className="px-2 py-1 bg-[#bbf7d0] border border-gray-300 rounded font-bold text-[10px] text-black"
+                              title="연두 형광펜"
+                            >
+                              형광펜 (연두)
+                            </button>
+
+                            <div className="h-4 w-px bg-jjin_nong_jang-textSub/30 mx-1"></div>
+
+                            {/* Editor Image Input Button */}
+                            <label className="cursor-pointer p-1 hover:bg-white rounded flex items-center gap-1" title="본문 내 이미지 삽입">
+                              <input 
+                                type="file" 
+                                accept="image/*" 
+                                onChange={handleEditorImageInsert}
+                                className="hidden" 
+                              />
+                              <ImageIcon size={16} />
+                              <span className="text-[10px] font-bold">📷 이미지 삽입</span>
+                            </label>
+                          </div>
+
+                          {/* Editable Area */}
+                          <div 
+                            ref={editorRef}
+                            contentEditable
+                            suppressContentEditableWarning
+                            className="bg-white border-x border-b border-jjin_nong_jang-surface rounded-b-lg p-4 min-h-[250px] max-h-[400px] overflow-y-auto focus:outline-none prose max-w-none text-xs sm:text-sm leading-relaxed"
+                            style={{ outline: 'none' }}
+                          >
+                            <p>상세 설명을 작성해 주세요...</p>
+                          </div>
+                        </div>
+
+                        <button 
+                          type="submit"
+                          className="w-full py-3.5 bg-jjin_nong_jang-tangerine text-white font-bold rounded-xl hover:bg-[#d95d17] transition-all"
+                        >
+                          새 상품 등록하여 실시간 진열하기
+                        </button>
+                      </form>
+                    </div>
+
+                    {/* Right Column - 기존 진열 제품 리스트 및 수정/삭제 테이블 */}
+                    <div className="space-y-6">
+                      <h3 className="font-bold text-lg text-jjin_nong_jang-textMain">📋 진열중인 상품 관리</h3>
+                      
+                      <div className="space-y-3 max-h-[800px] overflow-y-auto pr-1">
+                        {products.map(product => (
+                          <div 
+                            key={product.id}
+                            className="bg-white p-3 rounded-xl border border-jjin_nong_jang-surface flex gap-3 items-center justify-between"
+                          >
+                            <img src={product.image} alt={product.name} className="w-12 h-12 rounded object-cover aspect-square bg-gray-150" />
+                            <div className="flex-grow min-w-0">
+                              <div className="text-[10px] text-jjin_nong_jang-leaf font-bold">{product.category}</div>
+                              <h4 className="font-bold text-xs truncate text-jjin_nong_jang-textMain">{product.name}</h4>
+                              <span className="text-[10px] font-mono text-jjin_nong_jang-textSub">
+                                {product.price.toLocaleString()}원
+                              </span>
+                            </div>
+                            <div className="flex gap-1">
+                              {/* 수정 버튼 (풀스크린 모달) */}
+                              <button 
+                                onClick={() => {
+                                  setEditingProduct(product);
+                                  setEditUploadedImageBase64(product.image.startsWith('data:') ? product.image : '');
+                                  setEditImageLinkUrl(!product.image.startsWith('data:') ? product.image : '');
+                                  setEditImageInputMethod(product.image.startsWith('data:') ? 'upload' : 'link');
+                                  
+                                  setTimeout(() => {
+                                    if (editEditorRef.current) {
+                                      editEditorRef.current.innerHTML = product.detailHtml || '<p>상세설명이 없습니다.</p>';
+                                    }
+                                  }, 100);
+                                }}
+                                className="p-1.5 bg-jjin_nong_jang-surface text-jjin_nong_jang-textMain hover:bg-jjin_nong_jang-tangerine hover:text-white rounded"
+                                title="수정"
+                              >
+                                <Edit size={14} />
+                              </button>
+                              {/* 삭제 버튼 */}
+                              <button 
+                                onClick={() => handleDeleteProduct(product.id)}
+                                className="p-1.5 bg-jjin_nong_jang-surface text-red-500 hover:bg-red-500 hover:text-white rounded"
+                                title="삭제"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB CONTENT: SUBSCRIBERS */}
+                {adminTab === 'subscribers' && (
+                  <div className="space-y-6 animate-fadeIn">
+                    <div className="flex justify-between items-center">
+                      <h3 className="font-bold text-lg text-jjin_nong_jang-textMain">
+                        📧 찐농장 뉴스레터 구독자 테이블 ({subscribers.length}명)
+                      </h3>
+                      <span className="text-xs text-jjin_nong_jang-textSub">
+                        (메인 홈에서 팝업창을 통해 신청한 신청자들이 실시간 누적 기록됩니다.)
+                      </span>
+                    </div>
+
+                    {subscribers.length === 0 ? (
+                      <div className="bg-jjin_nong_jang-background/40 p-16 rounded-3xl border border-dashed text-center text-jjin_nong_jang-textSub text-sm">
+                        아직 구독을 신청한 사용자가 없습니다. 홈 화면에서 신청을 접수해 보세요!
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto border rounded-xl bg-white">
+                        <table className="min-w-full divide-y divide-jjin_nong_jang-surface">
+                          <thead className="bg-jjin_nong_jang-background">
+                            <tr className="text-xs text-left font-bold text-jjin_nong_jang-textSub">
+                              <th className="px-6 py-3">이름</th>
+                              <th className="px-6 py-3">전화번호</th>
+                              <th className="px-6 py-3">이메일 주소</th>
+                              <th className="px-6 py-3">신청일시</th>
+                              <th className="px-6 py-3">작업</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-jjin_nong_jang-surface text-xs text-jjin_nong_jang-textMain">
+                            {subscribers.map(sub => (
+                              <tr key={sub.id} className="hover:bg-jjin_nong_jang-background/30">
+                                <td className="px-6 py-4 font-bold">{sub.name}</td>
+                                <td className="px-6 py-4 font-mono">{sub.phone}</td>
+                                <td className="px-6 py-4 font-mono">{sub.email}</td>
+                                <td className="px-6 py-4 text-jjin_nong_jang-textSub font-mono">{sub.date}</td>
+                                <td className="px-6 py-4">
+                                  <button 
+                                    onClick={() => handleDeleteSubscriber(sub.id)}
+                                    className="p-1 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded transition-colors"
+                                    title="구독 취소/삭제"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* TAB CONTENT: ORDERS */}
+                {adminTab === 'orders' && (
+                  <div className="space-y-6 animate-fadeIn">
+                    <h3 className="font-bold text-lg text-jjin_nong_jang-textMain">
                       📋 들어온 주문 배송 관리
                     </h3>
                     
                     {orders.length === 0 ? (
-                      <p className="text-sm text-jjin_nong_jang-textSub text-center py-12 bg-jjin_nong_jang-background rounded-xl border border-dashed">
+                      <p className="text-sm text-jjin_nong_jang-textSub text-center py-16 bg-jjin_nong_jang-background rounded-xl border border-dashed">
                         아직 결제 완료된 주문 내역이 없습니다. (장바구니에서 시뮬레이션 결제를 완료해 보세요)
                       </p>
                     ) : (
-                      <div className="overflow-x-auto border rounded-xl">
+                      <div className="overflow-x-auto border rounded-xl bg-white">
                         <table className="min-w-full divide-y divide-jjin_nong_jang-surface">
                           <thead className="bg-jjin_nong_jang-background">
                             <tr className="text-xs text-left font-bold text-jjin_nong_jang-textSub">
-                              <th className="px-4 py-3">주문번호</th>
-                              <th className="px-4 py-3">고객/주소</th>
-                              <th className="px-4 py-3">상품 및 수량</th>
-                              <th className="px-4 py-3">금액</th>
-                              <th className="px-4 py-3">배송 처리</th>
+                              <th className="px-6 py-3">주문번호</th>
+                              <th className="px-6 py-3">고객/주소</th>
+                              <th className="px-6 py-3">상품 및 수량</th>
+                              <th className="px-6 py-3">금액</th>
+                              <th className="px-6 py-3">배송 처리</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-jjin_nong_jang-surface text-xs text-jjin_nong_jang-textMain">
                             {orders.map(order => (
                               <tr key={order.id} className="hover:bg-jjin_nong_jang-background/30">
-                                <td className="px-4 py-4 font-mono font-bold">{order.id}</td>
-                                <td className="px-4 py-4">
+                                <td className="px-6 py-4 font-mono font-bold">{order.id}</td>
+                                <td className="px-6 py-4">
                                   <div className="font-bold">{order.customerName}</div>
-                                  <div className="text-[10px] text-jjin_nong_jang-textSub max-w-[150px] truncate" title={order.address}>
+                                  <div className="text-[10px] text-jjin_nong_jang-textSub max-w-[200px] truncate" title={order.address}>
                                     {order.address}
                                   </div>
                                 </td>
-                                <td className="px-4 py-4">
+                                <td className="px-6 py-4">
                                   {order.items.map((item, idx) => (
-                                    <div key={idx}>{item.name} x {item.quantity}</div>
+                                    <div key={idx} className="font-medium">{item.name} x {item.quantity}</div>
                                   ))}
                                 </td>
-                                <td className="px-4 py-4 font-mono font-bold text-jjin_nong_jang-tangerine">
+                                <td className="px-6 py-4 font-mono font-bold text-jjin_nong_jang-tangerine">
                                   {order.total.toLocaleString()}원
                                 </td>
-                                <td className="px-4 py-4">
+                                <td className="px-6 py-4">
                                   <select 
                                     value={order.status}
                                     onChange={(e) => updateOrderStatus(order.id, e.target.value)}
@@ -1050,33 +1941,8 @@ export default function App() {
                       </div>
                     )}
                   </div>
+                )}
 
-                  {/* Add Product or stats */}
-                  <div className="bg-jjin_nong_jang-background border border-jjin_nong_jang-surface p-6 rounded-2xl space-y-6 h-fit">
-                    <h3 className="font-bold text-lg text-jjin_nong_jang-textMain">📊 찐농장 현황판</h3>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="bg-white p-4 rounded-xl border border-jjin_nong_jang-surface text-center">
-                        <div className="text-[10px] text-jjin_nong_jang-textSub">총 주문량</div>
-                        <div className="text-xl font-bold font-mono text-jjin_nong_jang-tangerine mt-1">
-                          {orders.length}건
-                        </div>
-                      </div>
-                      <div className="bg-white p-4 rounded-xl border border-jjin_nong_jang-surface text-center">
-                        <div className="text-[10px] text-jjin_nong_jang-textSub">등록 상품 수</div>
-                        <div className="text-xl font-bold font-mono text-jjin_nong_jang-leaf mt-1">
-                          {products.length}종
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t border-dashed space-y-2">
-                      <h4 className="font-bold text-xs text-jjin_nong_jang-textMain">💡 배송관리 팁</h4>
-                      <p className="text-[11px] text-jjin_nong_jang-textSub leading-relaxed">
-                        주문이 들어오면 상단의 <strong>[배송정보 CSV 다운로드]</strong>를 클릭해 엑셀로 한 번에 다운받은 뒤 송장 프린터기에 업로드해 관리할 수 있습니다.
-                      </p>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </section>
@@ -1102,6 +1968,12 @@ export default function App() {
               <a href="#/" className="hover:text-jjin_nong_jang-tangerine transition-colors">이용약관</a>
               <a href="#/" className="hover:text-jjin_nong_jang-tangerine transition-colors">개인정보처리방침</a>
               <a href="#/" className="hover:text-jjin_nong_jang-tangerine transition-colors">환불 및 반품정책</a>
+              <button 
+                onClick={() => setShowNewsletterModal(true)}
+                className="text-jjin_nong_jang-tangerine hover:underline text-xs flex items-center gap-1 font-bold"
+              >
+                <Mail size={14} /> 뉴스레터 구독신청
+              </button>
             </div>
           </div>
 
@@ -1124,6 +1996,282 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* EDIT PRODUCT FULL-SCREEN MODAL */}
+      {editingProduct && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl border border-jjin_nong_jang-surface animate-scaleIn">
+            {/* Header */}
+            <div className="sticky top-0 bg-white z-10 px-6 py-4 border-b flex justify-between items-center">
+              <h2 className="text-xl font-bold text-jjin_nong_jang-textMain flex items-center gap-1.5">
+                <Edit className="text-jjin_nong_jang-tangerine" /> 상품 상세 정보 수정 (연필 풀스크린)
+              </h2>
+              <button 
+                onClick={() => setEditingProduct(null)}
+                className="p-1.5 hover:bg-gray-100 rounded-full text-jjin_nong_jang-textSub hover:text-jjin_nong_jang-textMain"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSaveEditProduct} className="p-6 space-y-6 text-xs sm:text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="block font-bold">상품명 *</label>
+                  <input required defaultValue={editingProduct.name} type="text" name="editName" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded focus:outline-none" />
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-bold">판매가격 (원) *</label>
+                  <input required defaultValue={editingProduct.price} type="number" name="editPrice" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded focus:outline-none" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="space-y-1">
+                  <label className="block font-bold">카테고리</label>
+                  <select defaultValue={editingProduct.category} name="editCategory" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded">
+                    <option value="감귤 상품">감귤 상품</option>
+                    <option value="전자책">전자책</option>
+                    <option value="VOD">VOD</option>
+                    <option value="무료배포">무료배포</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-bold">당도</label>
+                  <input defaultValue={editingProduct.brix} type="text" name="editBrix" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded" />
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-bold">산도</label>
+                  <input defaultValue={editingProduct.acid} type="text" name="editAcid" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="block font-bold">진열 태그</label>
+                  <select defaultValue={editingProduct.tag} name="editTag" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded">
+                    <option value="">태그 없음</option>
+                    <option value="BEST">BEST</option>
+                    <option value="선물추천">선물추천</option>
+                    <option value="임산부인기">임산부인기</option>
+                    <option value="고당도">고당도</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-bold">한줄 설명</label>
+                  <input defaultValue={editingProduct.description} type="text" name="editDesc" className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded" />
+                </div>
+              </div>
+
+              {/* Edit Image Tab UI */}
+              <div className="space-y-2">
+                <label className="block font-bold">상품 대표 이미지 수정 *</label>
+                <div className="flex gap-2 border-b pb-2">
+                  <button 
+                    type="button"
+                    onClick={() => setEditImageInputMethod('upload')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold ${editImageInputMethod === 'upload' ? 'bg-jjin_nong_jang-tangerine text-white' : 'bg-white text-jjin_nong_jang-textSub border'}`}
+                  >
+                    📁 업로드 파일 변경 (압축엔진)
+                  </button>
+                  <button 
+                    type="button"
+                    onClick={() => setEditImageInputMethod('link')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold ${editImageInputMethod === 'link' ? 'bg-jjin_nong_jang-tangerine text-white' : 'bg-white text-jjin_nong_jang-textSub border'}`}
+                  >
+                    🔗 외부 링크 주소 변경
+                  </button>
+                </div>
+
+                {editImageInputMethod === 'upload' ? (
+                  <div 
+                    onDragOver={handleDragOver}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => handleDrop(e, 'edit')}
+                    className={`relative border-2 border-dashed rounded-xl p-6 text-center transition-all ${
+                      isDragging 
+                      ? 'border-jjin_nong_jang-tangerine bg-jjin_nong_jang-tangerine/5' 
+                      : 'border-jjin_nong_jang-surface bg-white'
+                    }`}
+                  >
+                    <input 
+                      type="file" 
+                      id="editFile" 
+                      accept="image/*"
+                      onChange={(e) => handleFileChange(e, 'edit')}
+                      className="hidden" 
+                    />
+                    
+                    {editUploadedImageBase64 ? (
+                      <div className="space-y-4">
+                        <img 
+                          src={editUploadedImageBase64} 
+                          alt="수정 미리보기" 
+                          className="max-h-40 mx-auto rounded-lg object-cover aspect-video border" 
+                        />
+                        <div className="flex justify-center gap-2">
+                          <span className="text-xs text-jjin_nong_jang-leaf font-bold">✓ 초경량 압축 완료 (Base64)</span>
+                          <button 
+                            type="button" 
+                            onClick={() => setEditUploadedImageBase64('')}
+                            className="text-red-500 hover:text-red-700 flex items-center gap-0.5 text-xs font-bold"
+                          >
+                            <Trash2 size={12} /> 삭제
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <label htmlFor="editFile" className="cursor-pointer space-y-2 block">
+                        <Upload className="mx-auto text-jjin_nong_jang-textSub" size={32} />
+                        <div className="font-bold text-xs">새 이미지 드래그앤드롭 또는 클릭 선택</div>
+                        <div className="text-[10px] text-jjin_nong_jang-textSub">Vite Canvas 압축 엔진 내장</div>
+                      </label>
+                    )}
+                  </div>
+                ) : (
+                  <input 
+                    type="text" 
+                    value={editImageLinkUrl}
+                    onChange={(e) => setEditImageLinkUrl(e.target.value)}
+                    placeholder="https://images.unsplash.com/... 이미지 웹 주소를 복사해 넣어주세요." 
+                    className="w-full p-2.5 bg-white border border-jjin_nong_jang-surface rounded focus:outline-none" 
+                  />
+                )}
+              </div>
+
+              {/* Edit Rich Text Editor */}
+              <div className="space-y-2">
+                <label className="block font-bold">네이버 블로그 에디터 수정</label>
+                
+                {/* Editor Toolbar */}
+                <div className="border border-jjin_nong_jang-surface bg-jjin_nong_jang-surface/60 rounded-t-lg p-2 flex flex-wrap gap-2 items-center text-xs">
+                  <select 
+                    onChange={(e) => handleEditorCommand('formatBlock', e.target.value, editEditorRef)}
+                    className="bg-white border rounded p-1 font-bold"
+                    defaultValue="p"
+                  >
+                    <option value="h2">제목 1</option>
+                    <option value="h3">제목 2</option>
+                    <option value="p">본문</option>
+                  </select>
+
+                  <div className="h-4 w-px bg-jjin_nong_jang-textSub/30 mx-1"></div>
+
+                  <button type="button" onClick={() => handleEditorCommand('justifyLeft', null, editEditorRef)} className="p-1 hover:bg-white rounded"><AlignLeft size={16} /></button>
+                  <button type="button" onClick={() => handleEditorCommand('justifyCenter', null, editEditorRef)} className="p-1 hover:bg-white rounded"><AlignCenter size={16} /></button>
+                  <button type="button" onClick={() => handleEditorCommand('justifyRight', null, editEditorRef)} className="p-1 hover:bg-white rounded"><AlignRight size={16} /></button>
+
+                  <div className="h-4 w-px bg-jjin_nong_jang-textSub/30 mx-1"></div>
+
+                  <button 
+                    type="button" 
+                    onClick={() => handleEditorCommand('backColor', '#fef08a', editEditorRef)} 
+                    className="px-2 py-1 bg-[#fef08a] border border-gray-300 rounded font-bold text-[10px] text-black"
+                  >
+                    형광펜 (노랑)
+                  </button>
+                  <button 
+                    type="button" 
+                    onClick={() => handleEditorCommand('backColor', '#bbf7d0', editEditorRef)} 
+                    className="px-2 py-1 bg-[#bbf7d0] border border-gray-300 rounded font-bold text-[10px] text-black"
+                  >
+                    형광펜 (연두)
+                  </button>
+
+                  <div className="h-4 w-px bg-jjin_nong_jang-textSub/30 mx-1"></div>
+
+                  <label className="cursor-pointer p-1 hover:bg-white rounded flex items-center gap-1">
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      onChange={(e) => handleEditorImageInsert(e, editEditorRef)}
+                      className="hidden" 
+                    />
+                    <ImageIcon size={16} />
+                    <span className="text-[10px] font-bold">📷 이미지 삽입</span>
+                  </label>
+                </div>
+
+                <div 
+                  ref={editEditorRef}
+                  contentEditable
+                  suppressContentEditableWarning
+                  className="bg-white border-x border-b border-jjin_nong_jang-surface rounded-b-lg p-4 min-h-[250px] overflow-y-auto focus:outline-none prose max-w-none text-xs sm:text-sm leading-relaxed"
+                  style={{ outline: 'none' }}
+                />
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex gap-2 justify-end pt-4 border-t">
+                <button 
+                  type="button" 
+                  onClick={() => setEditingProduct(null)}
+                  className="px-6 py-2.5 bg-jjin_nong_jang-surface text-jjin_nong_jang-textMain font-bold rounded-lg"
+                >
+                  취소
+                </button>
+                <button 
+                  type="submit" 
+                  className="px-6 py-2.5 bg-jjin_nong_jang-tangerine text-white font-bold rounded-lg hover:bg-[#d95d17]"
+                >
+                  수정내용 저장하여 진열하기
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* NEWSLETTER SUBSCRIBE MODAL (구독 팝업) */}
+      {showNewsletterModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-3xl shadow-xl w-full max-w-md overflow-hidden animate-scaleIn border border-jjin_nong_jang-surface">
+            {/* Header */}
+            <div className="bg-jjin_nong_jang-surface/60 p-6 flex justify-between items-center border-b border-jjin_nong_jang-surface">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">📧</span>
+                <span className="text-base font-bold text-jjin_nong_jang-textMain">찐농장 뉴스레터 무료 구독</span>
+              </div>
+              <button 
+                onClick={() => setShowNewsletterModal(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleNewsletterSubmit} className="p-6 space-y-4 text-xs sm:text-sm">
+              <p className="text-jjin_nong_jang-textSub leading-relaxed text-xs">
+                제주의 상큼한 새벽 귤밭 소식, 특별한 한정 할인, 임산부를 위한 과일 영양 정보 등을 무료로 가장 먼저 메일과 문자로 받아보세요!
+              </p>
+
+              <div className="space-y-1">
+                <label className="block font-bold text-jjin_nong_jang-textMain">성함</label>
+                <input required type="text" name="subName" placeholder="예: 홍길동" className="w-full p-2.5 border rounded border-jjin_nong_jang-surface focus:outline-none focus:ring-1 focus:ring-jjin_nong_jang-tangerine bg-jjin_nong_jang-background/40" />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block font-bold text-jjin_nong_jang-textMain">전화번호</label>
+                <input required type="text" name="subPhone" placeholder="예: 010-1234-5678" className="w-full p-2.5 border rounded border-jjin_nong_jang-surface focus:outline-none focus:ring-1 focus:ring-jjin_nong_jang-tangerine bg-jjin_nong_jang-background/40" />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block font-bold text-jjin_nong_jang-textMain">이메일 주소</label>
+                <input required type="email" name="subEmail" placeholder="example@email.com" className="w-full p-2.5 border rounded border-jjin_nong_jang-surface focus:outline-none focus:ring-1 focus:ring-jjin_nong_jang-tangerine bg-jjin_nong_jang-background/40" />
+              </div>
+
+              <button 
+                type="submit" 
+                className="w-full py-3.5 bg-jjin_nong_jang-tangerine text-white font-bold rounded-xl hover:bg-[#d95d17] transition-all shadow mt-2 text-xs sm:text-sm"
+              >
+                무료로 즉시 구독하기 🍊
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* CHECKOUT SIMULATION MODAL (토스페이먼츠 시뮬레이션) */}
       {showCheckoutModal && (
@@ -1195,7 +2343,7 @@ export default function App() {
         </div>
       )}
 
-      {/* PAYMENT SUCCESS MODAL (결제 완료 및 이메일 영수증 안내) */}
+      {/* PAYMENT SUCCESS MODAL */}
       {showPaymentSuccessModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center space-y-6 animate-scaleIn">
